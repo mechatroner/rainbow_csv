@@ -21,7 +21,11 @@ let s:named_syntax_map = {'csv': [',', 'quoted', ''], 'csv_semicolon': [';', 'qu
 
 let s:autodetection_delims = exists('g:rcsv_delimiters') ? g:rcsv_delimiters : ["\t", ",", ";", "|"]
 
-let s:number_regex = '^[0-9]\+\(\.[0-9]\+\)\?$'
+" We allow negative numbers and align them the same way as positive numbers.
+" An alternative could be to have 2 non-overlapping subcolumns inside the
+" actual column and align negatives in the left subcolumn and the positives in
+" the right subcolumn. The downside is that it wastes too much screen space.
+let s:number_regex = '^-\?[0-9]\+\(\.[0-9]\+\)\?$'
 let s:non_numeric = -1
 
 let s:align_progress_bar_position = 0
