@@ -505,6 +505,25 @@ func! TestFieldAlign()
 endfunc
 
 
+func! TestAlignAlreadyAligned()
+    new
+    try
+        setlocal filetype=csv
+        call setline(1, ['name,color', 'apple,red'])
+        RainbowAlign
+        let aligned_lines = ['name  ,color', 'apple ,red']
+        call AssertEqual(getline(1, '$'), aligned_lines)
+
+        setlocal nomodified
+        RainbowAlign
+        call AssertEqual(getline(1, '$'), aligned_lines)
+        call AssertEqual(&l:modified, 0)
+    finally
+        bwipeout!
+    endtry
+endfunc
+
+
 func! TestWhitespaceSplit()
     call AssertEqual(rainbow_csv#whitespace_split('  hello   world ', 0), ['hello', 'world'])
     call AssertEqual(rainbow_csv#whitespace_split('   ', 0), [''])
@@ -574,6 +593,7 @@ func! RunUnitTests()
 
     call TestAlignStats()
     call TestFieldAlign()
+    call TestAlignAlreadyAligned()
     call TestAdjustColumnStats()
     call TestMakeMultilineRecordRanges()
     call TestGetFieldNumSingleLine()
