@@ -903,7 +903,6 @@ func! rainbow_csv#csv_shrink()
         return
     endif
     let lastLineNo = line("$")
-    let has_edit = 0
     let show_progress_bar = wordcount()['bytes'] > 200000
     let progress_bucket_size = lastLineNo / s:progress_bar_size
     if !show_progress_bar || progress_bucket_size < 10
@@ -935,12 +934,8 @@ func! rainbow_csv#csv_shrink()
         if has_line_edit
             let updated_line = join(fields, delim)
             call setline(linenum, updated_line)
-            let has_edit = 1
         endif
     endfor
-    if !has_edit
-        echoerr "File is already shrinked"
-    endif
 endfunc
 
 
