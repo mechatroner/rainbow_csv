@@ -860,6 +860,7 @@ func! rainbow_csv#csv_align()
         echoerr 'Unable to allign: Internal Rainbow CSV Error'
         return
     endif
+    let has_edit = 0
     let is_first_line = 1
     for linenum in range(1, lastLineNo)
         if (progress_bucket_size && linenum % progress_bucket_size == 0)
@@ -886,9 +887,15 @@ func! rainbow_csv#csv_align()
         if has_line_edit
             let updated_line = join(fields, delim)
             call setline(linenum, updated_line)
+            let has_edit = 1
         endif
         let is_first_line = 0
     endfor
+    if has_edit
+        echo "Aligned"
+    else
+        echo "File is already aligned"
+    endif
 endfunc
 
 
@@ -903,6 +910,7 @@ func! rainbow_csv#csv_shrink()
         return
     endif
     let lastLineNo = line("$")
+    let has_edit = 0
     let show_progress_bar = wordcount()['bytes'] > 200000
     let progress_bucket_size = lastLineNo / s:progress_bar_size
     if !show_progress_bar || progress_bucket_size < 10
@@ -934,8 +942,14 @@ func! rainbow_csv#csv_shrink()
         if has_line_edit
             let updated_line = join(fields, delim)
             call setline(linenum, updated_line)
+            let has_edit = 1
         endif
     endfor
+    if has_edit
+        echo "Shrinked"
+    else
+        echo "File is already shrinked"
+    endif
 endfunc
 
 
