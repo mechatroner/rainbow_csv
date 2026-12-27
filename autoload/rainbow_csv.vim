@@ -1998,7 +1998,7 @@ endfunc
 func! rainbow_csv#handle_new_file()
     let table_extension = expand('%:e')
     if table_extension == 'tsv' || table_extension == 'tab'
-        call rainbow_csv#do_set_rainbow_filetype('tsv')
+        call rainbow_csv#set_rainbow_filetype("\t", 'simple', s:get_auto_comment_prefix())
         return
     endif
 
@@ -2015,6 +2015,21 @@ endfunc
 
 
 func! rainbow_csv#handle_buffer_enter()
+    " A standard Rainbow CSV filetype may be set before BufEnter. Apply the
+    " global prefix on first entry while respecting any saved per-file choice.
+    if !exists('b:rainbow_prefix_checked')
+        let b:rainbow_prefix_checked = 1
+        let comment_prefix = s:get_auto_comment_prefix()
+        if has_key(s:named_syntax_map, &ft) && comment_prefix != ''
+            let table_params = s:get_table_record(resolve(expand('%:p')))
+            if len(table_params) && table_params[1] != 'disabled' && table_params[1] != 'monocolumn'
+                call rainbow_csv#set_rainbow_filetype(table_params[0], table_params[1], table_params[2])
+            elseif empty(table_params)
+                let dialect = s:named_syntax_map[&ft]
+                call rainbow_csv#set_rainbow_filetype(dialect[0], dialect[1], comment_prefix)
+            endif
+        endif
+    endif
     if !exists("s:num_groups")
         " Just to make sure that syntax was generated.
         call rainbow_csv#init_rb_color_groups()
